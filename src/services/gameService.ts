@@ -76,15 +76,19 @@ export async function walkChain(
   const history: HistoryEntry[] = cacheValid ? (cache.history ?? []) : [];
 
   while (true) {
-    const { vtxos } = await indexerProvider.getVtxos({
+    console.log(`[chain] Fetching VTXO ${cursor.txid}:${cursor.vout}`);
+    const result = await indexerProvider.getVtxos({
       outpoints: [cursor],
     });
 
-    const vtxo = vtxos?.[0];
+    const vtxo = result.vtxos?.[0];
 
     if (!vtxo) {
+      console.warn('[chain] VTXO not found, stopping walk');
       break;
     }
+
+    console.log(`[chain] Round ${round}: ${Number(vtxo.amount)} sats, spent=${vtxo.isSpent}`);
 
     if (!vtxo.isSpent) {
       const current: GameState = {
@@ -93,7 +97,7 @@ export async function walkChain(
         value: Number(vtxo.amount),
         king: vtxo.script,
         round,
-        createdAt: new Date(vtxo.createdAt).getTime(),
+        createdAt: Number(vtxo.createdAt) * 1000,
         claimTimeout: CLAIM_TIMEOUT_MS,
       };
 
@@ -106,12 +110,13 @@ export async function walkChain(
       round,
       pubkey: vtxo.script,
       value: Number(vtxo.amount),
-      timestamp: new Date(vtxo.createdAt).getTime(),
+      timestamp: Number(vtxo.createdAt) * 1000,
       txid: cursor.txid,
       vout: cursor.vout,
     });
 
-    cursor = { txid: vtxo.spentBy!, vout: 0 };
+    // Follow arkTxid to find the next VTXO in the game chain
+    cursor = { txid: vtxo.arkTxid!, vout: 0 };
     round++;
   }
 

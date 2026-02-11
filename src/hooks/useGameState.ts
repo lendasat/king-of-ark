@@ -11,12 +11,18 @@ export function useGameState() {
 
   const load = useCallback(async () => {
     try {
+      console.log('[game] Loading game state...');
       const { current, history: hist } = await walkChain(indexer);
-      setGame(current);
+      console.log('[game] Walk result:', { current, historyLength: hist.length });
+      if (!current) {
+        setError('Genesis VTXO not found on the indexer');
+      } else {
+        setGame(current);
+        setError(null);
+      }
       setHistory(hist.slice().reverse());
-      setError(null);
     } catch (err) {
-      console.error('Failed to load game state:', err);
+      console.error('[game] Failed to load game state:', err);
       setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
