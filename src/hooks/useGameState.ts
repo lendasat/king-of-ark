@@ -1,22 +1,23 @@
 import { useState, useEffect, useCallback } from 'react';
 import { indexer } from '../services/arkade';
 import { walkChain } from '../services/gameService';
+import type { GameState, HistoryEntry } from '../services/gameService';
 
 export function useGameState() {
-  const [game, setGame] = useState(null);
-  const [history, setHistory] = useState([]);
+  const [game, setGame] = useState<GameState | null>(null);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
       const { current, history: hist } = await walkChain(indexer);
       setGame(current);
-      setHistory(hist.slice().reverse()); // newest first
+      setHistory(hist.slice().reverse());
       setError(null);
     } catch (err) {
       console.error('Failed to load game state:', err);
-      setError(err.message);
+      setError(err instanceof Error ? err.message : 'Unknown error');
     } finally {
       setLoading(false);
     }

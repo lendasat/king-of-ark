@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 
-export function useCountdown(targetTime) {
+export function useCountdown(targetTime: number) {
   const [remaining, setRemaining] = useState(targetTime - Date.now());
 
   useEffect(() => {

@@ -12,11 +12,9 @@ function App() {
   const { game, history, loading: gameLoading, error, refresh } = useGameState();
 
   const handleSteal = useCallback(
-    (bidAmount) => {
+    (bidAmount: number) => {
       // TODO: real offchain spend flow via Ark SDK
       console.log('Steal attempt:', { bidAmount, pubkey });
-      // After successful steal, refresh game state:
-      // refresh();
     },
     [pubkey],
   );
@@ -25,7 +23,7 @@ function App() {
     return <div className="app loading">Loading...</div>;
   }
 
-  if (error) {
+  if (error || !game) {
     return (
       <div className="app loading">
         <p>Failed to load game state</p>

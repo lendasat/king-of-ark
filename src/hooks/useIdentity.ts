@@ -4,31 +4,30 @@ import { bech32 } from 'bech32';
 
 const SK_STORAGE_KEY = 'game-of-arks:nsec';
 
-function hexToNsec(hex) {
-  const bytes = hex.match(/.{2}/g).map(b => parseInt(b, 16));
+function hexToNsec(hex: string): string {
+  const bytes = hex.match(/.{2}/g)!.map(b => parseInt(b, 16));
   const words = bech32.toWords(Uint8Array.from(bytes));
   return bech32.encode('nsec', words, 90);
 }
 
-function nsecToHex(nsec) {
+function nsecToHex(nsec: string): string {
   const { words } = bech32.decode(nsec, 90);
   const bytes = bech32.fromWords(words);
   return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 export function useIdentity() {
-  const [identity, setIdentity] = useState(null);
-  const [pubkey, setPubkey] = useState(null);
-  const [nsec, setNsec] = useState(null);
+  const [identity, setIdentity] = useState<SingleKey | null>(null);
+  const [pubkey, setPubkey] = useState<string | null>(null);
+  const [nsec, setNsec] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function init() {
       let stored = localStorage.getItem(SK_STORAGE_KEY);
-      let hex;
+      let hex: string;
 
       if (stored) {
-        // Migrate from old hex format if needed
         if (stored.startsWith('nsec')) {
           hex = nsecToHex(stored);
         } else {

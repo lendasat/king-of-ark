@@ -1,10 +1,15 @@
 import { useState } from 'react';
 
-export default function SettingsMenu({ nsec, pubkey }) {
-  const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(null);
+interface SettingsMenuProps {
+  nsec: string | null;
+  pubkey: string | null;
+}
 
-  function handleCopy(text, label) {
+export default function SettingsMenu({ nsec, pubkey }: SettingsMenuProps) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  function handleCopy(text: string, label: string) {
     navigator.clipboard.writeText(text);
     setCopied(label);
     setTimeout(() => setCopied(null), 2000);
@@ -27,7 +32,7 @@ export default function SettingsMenu({ nsec, pubkey }) {
                 <code className="settings-value">{pubkey}</code>
                 <button
                   className="settings-copy"
-                  onClick={() => handleCopy(pubkey, 'pubkey')}
+                  onClick={() => pubkey && handleCopy(pubkey, 'pubkey')}
                 >
                   {copied === 'pubkey' ? 'Copied' : 'Copy'}
                 </button>
@@ -40,7 +45,7 @@ export default function SettingsMenu({ nsec, pubkey }) {
                 <code className="settings-value settings-secret">{nsec}</code>
                 <button
                   className="settings-copy"
-                  onClick={() => handleCopy(nsec, 'sk')}
+                  onClick={() => nsec && handleCopy(nsec, 'sk')}
                 >
                   {copied === 'sk' ? 'Copied' : 'Copy'}
                 </button>

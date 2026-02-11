@@ -1,7 +1,12 @@
 import { useCountdown } from '../hooks/useCountdown';
 import { truncatePubkey } from '../utils/format';
+import type { GameState } from '../services/gameService';
 
-export default function Throne({ game }) {
+interface ThroneProps {
+  game: GameState;
+}
+
+export default function Throne({ game }: ThroneProps) {
   const claimAt = game.createdAt + game.claimTimeout;
   const { minutes, seconds, expired } = useCountdown(claimAt);
 
@@ -14,7 +19,7 @@ export default function Throne({ game }) {
       </div>
       <div className="throne-king">
         <span className="king-label">Current King</span>
-        <span className="king-pubkey" title={game.king}>
+        <span className="king-pubkey" title={game.king ?? undefined}>
           {truncatePubkey(game.king)}
         </span>
       </div>

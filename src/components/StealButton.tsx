@@ -1,4 +1,9 @@
-export default function StealButton({ throneValue, onSteal }) {
+interface StealButtonProps {
+  throneValue: number;
+  onSteal: (bidAmount: number) => void;
+}
+
+export default function StealButton({ throneValue, onSteal }: StealButtonProps) {
   const minBid = Math.ceil(throneValue * 1.1);
 
   return (
