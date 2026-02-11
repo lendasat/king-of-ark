@@ -43,7 +43,6 @@ export const GENESIS_VTXO: Outpoint = {
   vout: 0,
 };
 
-export const GENESIS_VALUE = 500; // sats
 export const CLAIM_TIMEOUT_MS = 60 * 60 * 1000; // 1 hour
 
 const CACHE_KEY = 'game-of-arks:latest-vtxo';
@@ -65,7 +64,7 @@ function saveCache(data: Cache): void {
 // current unspent VTXO. Returns { current, history }.
 export async function walkChain(
   indexerProvider: IndexerProvider,
-): Promise<{ current: GameState; history: HistoryEntry[] }> {
+): Promise<{ current: GameState | null; history: HistoryEntry[] }> {
   const cache = loadCache();
   const cacheValid = cache?.genesis === GENESIS_VTXO.txid;
 
@@ -116,16 +115,6 @@ export async function walkChain(
     round++;
   }
 
-  return {
-    current: {
-      txid: GENESIS_VTXO.txid,
-      vout: GENESIS_VTXO.vout,
-      value: GENESIS_VALUE,
-      king: null,
-      round: 1,
-      createdAt: Date.now(),
-      claimTimeout: CLAIM_TIMEOUT_MS,
-    },
-    history: [],
-  };
+  // Genesis VTXO not found on the indexer yet
+  return { current: null, history: [] };
 }
