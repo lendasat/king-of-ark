@@ -37,7 +37,7 @@ interface Cache {
 }
 
 export const GENESIS_VTXO: Outpoint = {
-  txid: '0000000000000000000000000000000000000000000000000000000000000000',
+  txid: 'c664044d4fb0e2a297b304d95e1ed75a1c7a1a1093a9370ff79bed2ac377c21a',
   vout: 0,
 };
 
