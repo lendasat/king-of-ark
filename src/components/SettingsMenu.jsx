@@ -42,7 +42,7 @@ export default function SettingsMenu({ nsec, pubkey }) {
                   className="settings-copy"
                   onClick={() => handleCopy(nsec, 'sk')}
                 >
-                  {copied === 'sk' ? 'Copied' : 'Export'}
+                  {copied === 'sk' ? 'Copied' : 'Copy'}
                 </button>
               </div>
               <span className="settings-warning">Do not share this with anyone.</span>
