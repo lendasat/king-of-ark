@@ -1,5 +1,5 @@
 import { useCountdown } from '../hooks/useCountdown';
-import { truncatePubkey } from '../utils/format';
+import { truncatePubkey, formatOutpoint } from '../utils/format';
 import type { GameState } from '../services/gameService';
 
 interface ThroneProps {
@@ -34,6 +34,9 @@ export default function Throne({ game }: ThroneProps) {
             </span>
           </>
         )}
+      </div>
+      <div className="throne-vtxo" title={`${game.txid}:${game.vout}`}>
+        VTXO {formatOutpoint(game.txid, game.vout)}
       </div>
       <div className="throne-round">Round #{game.round}</div>
     </div>

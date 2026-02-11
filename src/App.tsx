@@ -3,6 +3,7 @@ import SettingsMenu from './components/SettingsMenu';
 import Throne from './components/Throne';
 import StealButton from './components/StealButton';
 import GameHistory from './components/GameHistory';
+import VtxoBreadcrumbs from './components/VtxoBreadcrumbs';
 import { useIdentity } from './hooks/useIdentity';
 import { useGameState } from './hooks/useGameState';
 import './App.css';
@@ -39,6 +40,7 @@ function App() {
         <SettingsMenu nsec={nsec} pubkey={pubkey} />
       </header>
       <main className="game">
+        <VtxoBreadcrumbs history={history} current={game} />
         <Throne game={game} />
         <StealButton throneValue={game.value} onSteal={handleSteal} />
         <GameHistory history={history} />

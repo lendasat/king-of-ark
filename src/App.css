@@ -159,6 +159,68 @@
   margin-top: 0.35rem;
 }
 
+/* ── VTXO Breadcrumbs ── */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.breadcrumbs::-webkit-scrollbar {
+  display: none;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.breadcrumb-outpoint {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.04);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  cursor: default;
+}
+
+.breadcrumb-value {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.65rem;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.breadcrumb-arrow {
+  color: rgba(255, 255, 255, 0.15);
+  font-size: 0.75rem;
+  margin: 0 0.15rem;
+}
+
+.breadcrumb-ellipsis {
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  margin-right: 0.25rem;
+}
+
+.breadcrumb-current .breadcrumb-outpoint {
+  color: #f0d060;
+  background: rgba(240, 208, 96, 0.1);
+  border: 1px solid rgba(240, 208, 96, 0.2);
+}
+
+.breadcrumb-current .breadcrumb-value {
+  color: rgba(240, 208, 96, 0.5);
+}
+
 /* ── Throne ── */
 .throne {
   text-align: center;
@@ -254,6 +316,14 @@
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
+}
+
+.throne-vtxo {
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 0.5rem;
+  cursor: default;
 }
 
 .throne-round {

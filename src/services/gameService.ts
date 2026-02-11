@@ -27,6 +27,7 @@ export interface HistoryEntry {
   value: number;
   timestamp: number;
   txid: string;
+  vout: number;
 }
 
 interface Cache {
@@ -108,6 +109,7 @@ export async function walkChain(
       value: Number(vtxo.amount),
       timestamp: new Date(vtxo.createdAt).getTime(),
       txid: cursor.txid,
+      vout: cursor.vout,
     });
 
     cursor = { txid: vtxo.spentBy!, vout: 0 };
