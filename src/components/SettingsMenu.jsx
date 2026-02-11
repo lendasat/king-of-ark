@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function SettingsMenu({ skHex, pubkey }) {
+export default function SettingsMenu({ nsec, pubkey }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(null);
 
@@ -35,12 +35,12 @@ export default function SettingsMenu({ skHex, pubkey }) {
             </div>
 
             <div className="settings-field">
-              <label className="settings-label">Secret Key (hex)</label>
+              <label className="settings-label">Secret Key (nsec)</label>
               <div className="settings-value-row">
-                <code className="settings-value settings-secret">{skHex}</code>
+                <code className="settings-value settings-secret">{nsec}</code>
                 <button
                   className="settings-copy"
-                  onClick={() => handleCopy(skHex, 'sk')}
+                  onClick={() => handleCopy(nsec, 'sk')}
                 >
                   {copied === 'sk' ? 'Copied' : 'Export'}
                 </button>

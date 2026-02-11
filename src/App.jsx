@@ -8,7 +8,7 @@ import { MOCK_GAME_STATE, MOCK_HISTORY } from './data/mockGameState';
 import './App.css';
 
 function App() {
-  const { pubkey, skHex, loading } = useIdentity();
+  const { pubkey, nsec, loading } = useIdentity();
   const [game, setGame] = useState(MOCK_GAME_STATE);
   const [history, setHistory] = useState(MOCK_HISTORY);
 
@@ -43,7 +43,7 @@ function App() {
     <div className="app">
       <header className="top-bar">
         <span className="top-bar-brand">Game of Arks</span>
-        <SettingsMenu skHex={skHex} pubkey={pubkey} />
+        <SettingsMenu nsec={nsec} pubkey={pubkey} />
       </header>
       <main className="game">
         <Throne game={game} />
