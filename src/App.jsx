@@ -1,42 +1,37 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 import SettingsMenu from './components/SettingsMenu';
 import Throne from './components/Throne';
 import StealButton from './components/StealButton';
 import GameHistory from './components/GameHistory';
 import { useIdentity } from './hooks/useIdentity';
-import { MOCK_GAME_STATE, MOCK_HISTORY } from './data/mockGameState';
+import { useGameState } from './hooks/useGameState';
 import './App.css';
 
 function App() {
-  const { pubkey, nsec, loading } = useIdentity();
-  const [game, setGame] = useState(MOCK_GAME_STATE);
-  const [history, setHistory] = useState(MOCK_HISTORY);
+  const { pubkey, nsec, loading: identityLoading } = useIdentity();
+  const { game, history, loading: gameLoading, error, refresh } = useGameState();
 
   const handleSteal = useCallback(
     (bidAmount) => {
-      // Mock steal — replace with real offchain spend flow
-      const newRound = game.roundNumber + 1;
-      const now = Date.now();
-
-      setGame((prev) => ({
-        ...prev,
-        currentKing: pubkey,
-        previousValue: prev.throneValue,
-        throneValue: bidAmount,
-        roundNumber: newRound,
-        lastStealTime: now,
-      }));
-
-      setHistory((prev) => [
-        { round: newRound, pubkey, value: bidAmount, timestamp: now },
-        ...prev,
-      ]);
+      // TODO: real offchain spend flow via Ark SDK
+      console.log('Steal attempt:', { bidAmount, pubkey });
+      // After successful steal, refresh game state:
+      // refresh();
     },
-    [game.roundNumber, pubkey],
+    [pubkey],
   );
 
-  if (loading) {
-    return <div className="app loading">Generating identity...</div>;
+  if (identityLoading || gameLoading) {
+    return <div className="app loading">Loading...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="app loading">
+        <p>Failed to load game state</p>
+        <button onClick={refresh}>Retry</button>
+      </div>
+    );
   }
 
   return (
@@ -47,7 +42,7 @@ function App() {
       </header>
       <main className="game">
         <Throne game={game} />
-        <StealButton throneValue={game.throneValue} onSteal={handleSteal} />
+        <StealButton throneValue={game.value} onSteal={handleSteal} />
         <GameHistory history={history} />
       </main>
     </div>

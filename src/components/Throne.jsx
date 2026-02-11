@@ -2,20 +2,20 @@ import { useCountdown } from '../hooks/useCountdown';
 import { truncatePubkey } from '../utils/format';
 
 export default function Throne({ game }) {
-  const claimAt = game.lastStealTime + game.claimTimeout;
+  const claimAt = game.createdAt + game.claimTimeout;
   const { minutes, seconds, expired } = useCountdown(claimAt);
 
   return (
     <div className="throne">
       <div className="throne-crown">&#9813;</div>
       <div className="throne-value">
-        <span className="value-number">{game.throneValue.toLocaleString()}</span>
+        <span className="value-number">{game.value.toLocaleString()}</span>
         <span className="value-unit">sats</span>
       </div>
       <div className="throne-king">
         <span className="king-label">Current King</span>
-        <span className="king-pubkey" title={game.currentKing}>
-          {truncatePubkey(game.currentKing)}
+        <span className="king-pubkey" title={game.king}>
+          {truncatePubkey(game.king)}
         </span>
       </div>
       <div className="throne-timer">
@@ -30,7 +30,7 @@ export default function Throne({ game }) {
           </>
         )}
       </div>
-      <div className="throne-round">Round #{game.roundNumber}</div>
+      <div className="throne-round">Round #{game.round}</div>
     </div>
   );
 }
