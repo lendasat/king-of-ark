@@ -38,6 +38,18 @@ interface Cache {
   history: HistoryEntry[];
 }
 
+// SDK VTXO shape (from RestIndexerProvider.getVtxos)
+interface SdkVtxo {
+  txid: string;
+  vout: number;
+  value: number;
+  isSpent: boolean;
+  spentBy: string;
+  arkTxId: string;
+  createdAt: string; // ISO date
+  [key: string]: unknown;
+}
+
 export const GENESIS_VTXO: Outpoint = {
   txid: 'c664044d4fb0e2a297b304d95e1ed75a1c7a1a1093a9370ff79bed2ac377c21a',
   vout: 0,
@@ -81,42 +93,43 @@ export async function walkChain(
       outpoints: [cursor],
     });
 
-    const vtxo = result.vtxos?.[0];
+    const vtxo = result.vtxos?.[0] as SdkVtxo | undefined;
 
     if (!vtxo) {
       console.warn('[chain] VTXO not found, stopping walk');
       break;
     }
 
-    console.log(`[chain] Round ${round}: ${Number(vtxo.amount)} sats, spent=${vtxo.isSpent}`);
+    console.log(`[chain] Round ${round}: ${vtxo.value} sats, spent=${vtxo.isSpent}, arkTxId=${vtxo.arkTxId || '(none)'}`);
 
-    if (!vtxo.isSpent) {
+    if (!vtxo.isSpent || !vtxo.arkTxId) {
+      // Current throne — either unspent, or spent without an arkTxId (end of chain)
       const current: GameState = {
-        txid: cursor.txid,
-        vout: cursor.vout,
-        value: Number(vtxo.amount),
-        king: vtxo.script,
+        txid: vtxo.txid,
+        vout: vtxo.vout,
+        value: vtxo.value,
+        king: null, // TODO: extract from tapscript
         round,
-        createdAt: Number(vtxo.createdAt) * 1000,
+        createdAt: new Date(vtxo.createdAt).getTime(),
         claimTimeout: CLAIM_TIMEOUT_MS,
       };
 
-      saveCache({ genesis: GENESIS_VTXO.txid, txid: cursor.txid, vout: cursor.vout, round, history });
+      saveCache({ genesis: GENESIS_VTXO.txid, txid: vtxo.txid, vout: vtxo.vout, round, history });
 
       return { current, history };
     }
 
     history.push({
       round,
-      pubkey: vtxo.script,
-      value: Number(vtxo.amount),
-      timestamp: Number(vtxo.createdAt) * 1000,
-      txid: cursor.txid,
-      vout: cursor.vout,
+      pubkey: vtxo.txid, // using txid as identifier for now
+      value: vtxo.value,
+      timestamp: new Date(vtxo.createdAt).getTime(),
+      txid: vtxo.txid,
+      vout: vtxo.vout,
     });
 
-    // Follow arkTxid to find the next VTXO in the game chain
-    cursor = { txid: vtxo.arkTxid!, vout: 0 };
+    // Follow arkTxId to find the next VTXO in the game chain
+    cursor = { txid: vtxo.arkTxId, vout: 0 };
     round++;
   }
 
