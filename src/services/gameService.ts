@@ -30,6 +30,7 @@ export interface HistoryEntry {
 }
 
 interface Cache {
+  genesis: string;
   txid: string;
   vout: number;
   round: number;
@@ -65,13 +66,14 @@ export async function walkChain(
   indexerProvider: IndexerProvider,
 ): Promise<{ current: GameState; history: HistoryEntry[] }> {
   const cache = loadCache();
+  const cacheValid = cache?.genesis === GENESIS_VTXO.txid;
 
-  let cursor: Outpoint = cache
+  let cursor: Outpoint = cacheValid
     ? { txid: cache.txid, vout: cache.vout }
     : { ...GENESIS_VTXO };
 
-  let round = cache ? cache.round : 1;
-  const history: HistoryEntry[] = cache?.history ?? [];
+  let round = cacheValid ? cache.round : 1;
+  const history: HistoryEntry[] = cacheValid ? (cache.history ?? []) : [];
 
   while (true) {
     const { vtxos } = await indexerProvider.getVtxos({
@@ -95,7 +97,7 @@ export async function walkChain(
         claimTimeout: CLAIM_TIMEOUT_MS,
       };
 
-      saveCache({ txid: cursor.txid, vout: cursor.vout, round, history });
+      saveCache({ genesis: GENESIS_VTXO.txid, txid: cursor.txid, vout: cursor.vout, round, history });
 
       return { current, history };
     }
